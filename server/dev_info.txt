@@ -1,0 +1,77 @@
+Round time interval: 5 - 300 sec
+Points to win interval: 25 - 2500
+
+Server in:
+-connection (socket)
+
+-createLobby (socket, username)
+-joinLobby (socket, lobbyId, username)
+-changeLobbyParams (socket, roundTime, pointsToWin)
+-startGame (socket)
+-submitGuess (socket, guess)
+-closeLobby (socket)
+-leaveLobby (socket)
+-disconnect (socket)
+-reconnect (socket)
+
+
+Server out:
+// Entering page
+-setCookie                  (to: socket)
+-connected                  (to: socket)
+
+// Interacting with game
+// Lobby settings
+-lobbyCreated               (to: room)
+-joinedLobby                (to: socket)
+-playerJoined               (to: room)
+-lobbyParamsChanged         (to: room)
+-lobbyClosed                (to: room)
+-playerLeft                 (to: room)
+-playerRemoved              (to: room)
+-newHost                    (to: room)
+-promotedToHost             (to: socket)
+// Game phases
+-gameStarted                (to: room)
+-newRound                   (to: room)
+-roundStarted               (to: room)
+-roundEnded                 (to: room)
+-roundResults               (to: room)
+-gameEnded                  (to: room)
+// Guess results
+-guessResult                (to: socket)
+-playerGuessResult          (to: room)
+
+
+Server error out:
+// Auth errors
+-errNoCookie
+-errNoUsername
+-errNoLobby
+-errNotInLobby
+-errGameStarted
+-errUnauthorized
+// Lobby errors
+-errInvalidRoundTimeParam
+-errInvalidPointThresholdParam
+// Game errors
+-errGameNotStarted
+-errRoundNotStarted
+-errNoMoreGuesses
+
+
+// Note
+startGame() function deletes the disconnected players 
+after the game ends.
+
+The disconnect function only changes the player.status
+to "disconnected" and when the game end the startGame()
+iterates trough this list to delete inactive nodes.
+
+If the player disconnects they stay in the lobby until 
+the game ends. If they reconnect in the middle of the
+game they continue from the current state.
+
+playerLeft marks the change in the disconnected state.
+playerRemoved marks the deletion of the player.
+Both of them refreshes the player list.
